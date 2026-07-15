@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>movnex · Proposal Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1A3B5E;--navy2:#12293F;--teal:#2DA1A0;--teal-dk:#1F7E7D;--tint:#EAF5F5;--ink:#12222E;--muted:#5E7183;--faint:#93A6B4;--border:#E1E9EE;--bg:#F3F7F9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.5;min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:28px 24px 60px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:22px;color:var(--navy);margin-bottom:4px}
+.sub{color:var(--muted);font-weight:600;font-size:14px;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:22px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--border);border-radius:18px;padding:26px;box-shadow:0 12px 34px rgba(16,27,45,.05)}
+.panel h3{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:18px}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 7px}
+label:first-of-type{margin-top:0}
+input,select{width:100%;font-family:inherit;font-size:15px;font-weight:600;border:1.5px solid var(--border);border-radius:11px;padding:11px 13px;outline:none;background:#fff}
+input:focus,select:focus{border-color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{width:100%;margin-top:22px;background:var(--teal);color:#fff;border:none;border-radius:12px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--teal-dk)}
+.prev{background:linear-gradient(160deg,#1A3B5E,#12293F);color:#fff;border-radius:18px;padding:26px;align-self:start;position:sticky;top:20px}
+.prev .k{font-size:12px;opacity:.72;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.prev .big{font-size:32px;font-weight:800;color:#6FE0DE;margin:5px 0 2px}
+.prev .u{font-size:12.5px;opacity:.7}
+.prev .kv{display:flex;justify-content:space-between;font-size:14px;padding:9px 0;border-top:1px solid rgba(255,255,255,.12);margin-top:14px}
+.prev .kv:first-of-type{margin-top:18px}
+.prev .kv .vv{font-weight:800}
+.prev .ret{margin-top:16px;background:var(--teal);border-radius:12px;padding:12px;text-align:center}
+.prev .ret .vv{font-size:22px;font-weight:800}.prev .ret .kk{font-size:11.5px;opacity:.9}
+.hint{font-size:12px;color:var(--faint);font-weight:500;margin-top:6px}
+</style></head><body>
+<div class="wrap">
+<div class="logo"><svg width="26" height="26" viewBox="0 0 32 32"><path d="M16 5 4 27h7l5-9 5 9h7z" fill="#1A3B5E"/><path d="M16 5 9 18l3.5 0L16 11l3.5 7 3.5 0z" fill="#2DA1A0"/></svg>movnex · Proposal Generator</div>
+<div class="sub">Internal tool — set a venue's numbers and generate a branded partnership proposal link.</div>
+<div class="grid">
+<div class="panel"><h3>Venue details</h3>
+<label>Venue name</label><input id="venue" placeholder="e.g. Café Leila" value="Café Leila">
+<label>Category</label><select id="cat"></select>
+<div class="hint">Sets typical average check and commission — adjust below if needed.</div>
+<div class="row"><div><label>Average check, GEL</label><input id="check" type="number" value="60"></div><div><label>Commission, %</label><input id="comm" type="number" value="20"></div></div>
+<div class="row"><div><label>New customers / month</label><input id="cust" type="number" value="300"></div><div><label>Repeat visits / customer</label><input id="rep" type="number" value="2"></div></div>
+<button class="btn" onclick="gen()">Generate proposal →</button>
+</div>
+<div class="prev">
+<div class="k">Net new revenue / month</div><div class="big" id="pNet">—</div><div class="u">after Movnex commission</div>
+<div class="kv"><span>New revenue Movnex brings</span><span class="vv" id="pGross">—</span></div>
+<div class="kv"><span>Commission venue pays</span><span class="vv" id="pComm">—</span></div>
+<div class="kv"><span>Over 12 months</span><span class="vv" id="pYear">—</span></div>
+<div class="ret"><div class="vv" id="pRet">—</div><div class="kk">revenue per 1 GEL commission</div></div>
+</div></div></div>
+<script>
+const CATS=[{"name": "Restaurant", "check": 60, "comm": 20}, {"name": "Café / Bakery", "check": 25, "comm": 15}, {"name": "Bar / Nightlife", "check": 80, "comm": 25}, {"name": "Retail / Shop", "check": 100, "comm": 12}, {"name": "Beauty / Spa", "check": 120, "comm": 20}, {"name": "Hotel / Guesthouse", "check": 250, "comm": 15}, {"name": "Entertainment / Leisure", "check": 50, "comm": 25}];
+const $=id=>document.getElementById(id);
+const GEL=n=>Math.round(n).toLocaleString("en-US")+" GEL";
+const sel=$("cat");CATS.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=c.name;sel.appendChild(o);});
+sel.onchange=()=>{const c=CATS[sel.value];$("check").value=c.check;$("comm").value=c.comm;render();};
+function nums(){return {venue:$("venue").value||"your venue",check:+$("check").value||0,comm:+$("comm").value||0,cust:+$("cust").value||0,rep:+$("rep").value||0};}
+function render(){const n=nums();const visits=n.cust*(1+n.rep),gross=visits*n.check,comm=gross*n.comm/100,net=gross-comm,ret=n.comm>0?100/n.comm:0;
+  $("pNet").textContent=GEL(net);$("pGross").textContent=GEL(gross);$("pComm").textContent=GEL(comm);$("pYear").textContent=GEL(net*12);$("pRet").textContent="×"+ret.toFixed(1);}
+["venue","check","comm","cust","rep"].forEach(id=>$(id).addEventListener("input",render));
+function gen(){const n=nums();const cat=CATS[sel.value].name;
+  const obj={venue:n.venue,category:cat,check:n.check,commission:n.comm,customers:n.cust,repeat:n.rep};
+  const enc=btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+  window.open("movnex-kp.html#"+enc,"_blank");}
+render();
+</script></body></html>
